@@ -1,0 +1,77 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Rarity {
+  COMUN
+  RARA
+  EPICA
+  LEGENDARIA
+}
+
+enum TransactionType {
+  GANANCIA
+  CANJE
+}
+
+model Teacher {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+
+  courses      Course[]
+  transactions Transaction[]
+}
+
+model Course {
+  id        String   @id @default(cuid())
+  name      String
+  teacherId String
+  teacher   Teacher  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  students Student[]
+
+  @@unique([teacherId, name])
+}
+
+model Student {
+  id        String   @id @default(cuid())
+  name      String
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  transactions Transaction[]
+}
+
+model RarityPrice {
+  rarity Rarity @id
+  cost   Int
+}
+
+model Transaction {
+  id        String          @id @default(cuid())
+  studentId String
+  student   Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  type      TransactionType
+  amount    Int
+  rarity    Rarity?
+  reason    String?
+  teacherId String
+  teacher   Teacher         @relation(fields: [teacherId], references: [id])
+  createdAt DateTime        @default(now())
+}

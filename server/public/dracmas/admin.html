@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bolsa de Dracmas — Panel del Profesor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/dracmas/style.css">
+</head>
+<body>
+
+<div id="loginSection" class="login-wrap">
+  <h1>Acceso profesor</h1>
+  <div id="loginAlert"></div>
+  <form id="loginForm">
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" required placeholder="tu@correo.com">
+    </div>
+    <div class="form-group">
+      <label for="password">Contraseña</label>
+      <input type="password" id="password" required placeholder="••••••••">
+    </div>
+    <button type="submit" class="btn primary" style="width:100%">Ingresar</button>
+  </form>
+  <p style="text-align:center; margin-top:1rem;"><a href="/dracmas/" style="font-size:12.5px; color:var(--ink-soft);">Volver a la vista de alumno</a></p>
+</div>
+
+<div id="app" class="hidden">
+  <div class="titlebar">
+    <div>
+      <h1>Bolsa de Dracmas — Panel del Profesor</h1>
+      <div class="sub" id="teacherSub">Matemáticos Legendarios</div>
+    </div>
+    <div class="titlebar-actions">
+      <a href="/dracmas/" target="_blank">Vista alumno ↗</a>
+      <button class="btn ghost-light small" onclick="openHelp()">Cómo funciona</button>
+      <button class="btn ghost-light small" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <div id="dashAlert" style="margin:10px 24px 0;"></div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>Cursos</h3>
+      <div id="courseList"></div>
+      <button class="btn primary" onclick="openCourseModal()">+ Nuevo curso</button>
+    </aside>
+
+    <main>
+      <div class="toolbar">
+        <h2 id="courseTitle">—</h2>
+        <div class="stats" id="statsBar"></div>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="addStudentBtn" onclick="openAddStudent()">+ Agregar estudiante</button>
+      </div>
+      <div id="studentGrid" class="grid"></div>
+    </main>
+  </div>
+
+  <footer>
+    <div class="credit">Sistema creado por el <b>Profesor Claudio Uribe</b> · Matemáticos Legendarios</div>
+  </footer>
+</div>
+
+<!-- MODAL: detalle estudiante -->
+<div class="overlay hidden" id="studentOverlay">
+  <div class="modal" id="studentModal">
+    <button class="close" onclick="closeModal('studentOverlay')">✕</button>
+    <h2 id="sm-name">—</h2>
+    <div class="balance-hero">
+      <div class="num" id="sm-balance">Ð0</div>
+      <div class="lbl">Dracmas disponibles</div>
+      <div id="sm-chip"></div>
+    </div>
+
+    <div class="section-lbl">Otorgar Dracmas</div>
+    <div class="quickrow">
+      <button class="btn" onclick="quickAdd(2)">+Ð2</button>
+      <button class="btn" onclick="quickAdd(3)">+Ð3</button>
+      <button class="btn" onclick="quickAdd(5)">+Ð5</button>
+    </div>
+    <div class="customrow">
+      <input type="text" class="motivo" id="addMotivo" placeholder="Motivo (ej: guía de ejercicios)">
+      <input type="number" class="amount" id="addAmount" placeholder="Ð" min="1">
+      <button class="btn primary" onclick="customAdd()">Agregar</button>
+    </div>
+
+    <div class="section-lbl">Canjear carta</div>
+    <div class="redeem-grid" id="redeemGrid"></div>
+
+    <div class="section-lbl">Historial</div>
+    <div id="sm-ledger"></div>
+
+    <div class="delete-student">
+      <button class="btn danger small" onclick="deleteStudent()">Eliminar estudiante</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: nuevo curso -->
+<div class="overlay hidden" id="courseOverlay">
+  <div class="modal small">
+    <button class="close" onclick="closeModal('courseOverlay')">✕</button>
+    <h2>Nuevo curso</h2>
+    <label class="field"><span>Nombre del curso</span>
+      <input type="text" id="newCourseName" placeholder="Ej: 8°B">
+    </label>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('courseOverlay')">Cancelar</button>
+      <button class="btn primary" onclick="createCourse()">Crear curso</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: nuevo estudiante -->
+<div class="overlay hidden" id="studentAddOverlay">
+  <div class="modal small">
+    <button class="close" onclick="closeModal('studentAddOverlay')">✕</button>
+    <h2>Nuevo estudiante</h2>
+    <label class="field"><span>Nombre</span>
+      <input type="text" id="newStudentName" placeholder="Nombre del estudiante">
+    </label>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('studentAddOverlay')">Cancelar</button>
+      <button class="btn primary" onclick="createStudent()">Agregar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ayuda -->
+<div class="overlay hidden" id="helpOverlay">
+  <div class="modal">
+    <button class="close" onclick="closeModal('helpOverlay')">✕</button>
+    <h2>Cómo funciona este panel</h2>
+    <p>1. Crea un curso en la barra izquierda, y agrega a tus estudiantes.</p>
+    <p>2. Haz clic en un estudiante para abrir su ficha: ahí le otorgas Dracmas por su trabajo en clase (con botones rápidos o un monto personalizado + motivo).</p>
+    <p>3. Cuando quiera canjear una carta, usa los botones de "Canjear carta" — se descuenta el costo automáticamente si le alcanza.</p>
+    <p>4. Todo el historial queda guardado en línea, junto con el saldo actual de cada estudiante. Tus alumnos pueden consultarlo desde la <a href="/dracmas/" target="_blank">vista de alumno</a>, sin necesidad de iniciar sesión.</p>
+    <div class="modal-actions">
+      <button class="btn primary" onclick="closeModal('helpOverlay')">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: confirmación genérica -->
+<div class="overlay hidden" id="confirmOverlay">
+  <div class="modal small">
+    <h2 style="font-size:17px;">Confirmar</h2>
+    <p id="confirmMessage" style="font-size:14.5px; line-height:1.45;"></p>
+    <div class="modal-actions">
+      <button class="btn" id="confirmCancelBtn">Cancelar</button>
+      <button class="btn primary" id="confirmOkBtn">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: aviso genérico -->
+<div class="overlay hidden" id="alertOverlay">
+  <div class="modal small">
+    <h2 style="font-size:17px;">Aviso</h2>
+    <p id="alertMessage" style="font-size:14.5px; line-height:1.45;"></p>
+    <div class="modal-actions">
+      <button class="btn primary" id="alertOkBtn">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<script src="/dracmas/admin.js"></script>
+</body>
+</html>

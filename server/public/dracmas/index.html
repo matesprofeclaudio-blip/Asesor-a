@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bolsa de Dracmas — Consulta tu saldo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/dracmas/style.css">
+</head>
+<body>
+
+<div class="titlebar">
+  <div>
+    <h1>Bolsa de Dracmas</h1>
+    <div class="sub">Matemáticos Legendarios · Consulta tus dracmas y cartas canjeadas</div>
+  </div>
+  <div class="titlebar-actions">
+    <a href="/">Inicio</a>
+    <a href="/dracmas/admin.html">Acceso profesor</a>
+  </div>
+</div>
+
+<div class="picker-row">
+  <div class="field">
+    <label for="courseSelect">Curso</label>
+    <select id="courseSelect">
+      <option value="">Selecciona tu curso...</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="studentSelect">Alumno</label>
+    <select id="studentSelect" disabled>
+      <option value="">Primero elige un curso...</option>
+    </select>
+  </div>
+</div>
+
+<div class="container">
+  <div id="alertBox"></div>
+
+  <div id="result" class="hidden">
+    <div class="scard static" style="max-width:420px; margin:0 auto 24px;">
+      <div class="sname" id="studentName" style="font-size:19px;">—</div>
+      <div style="font-size:12.5px; color:var(--ink-soft); margin-bottom:10px;" id="studentCourse">—</div>
+      <div class="sbal" style="font-size:34px;">Ð<span id="balanceAmount">0</span> <small>disponibles</small></div>
+      <div id="rarityChip"></div>
+    </div>
+
+    <div class="section-lbl">Precio de las cartas</div>
+    <div id="priceGrid" class="redeem-grid" style="max-width:420px; margin:0 auto 10px;"></div>
+
+    <div class="section-lbl">Cartas canjeadas</div>
+    <div id="cardGrid" class="grid"></div>
+
+    <div class="section-lbl">Historial</div>
+    <div id="ledgerWrap"></div>
+  </div>
+</div>
+
+<script src="/dracmas/app.js"></script>
+</body>
+</html>
